@@ -2,66 +2,204 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ポケカ在庫レーダー</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#111827;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP",sans-serif}
-header{background:#111827;color:#fff;padding:24px 16px 18px}h1{margin:0;font-size:23px}.sub{font-size:12px;opacity:.75;margin-top:5px}
-main{max-width:720px;margin:auto;padding:14px 14px 40px}.box{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 5px #0001}
-label{display:block;font-size:12px;font-weight:700;color:#4b5563;margin:9px 0 5px}
-input,select,button{width:100%;padding:13px;border:1px solid #d1d5db;border-radius:11px;font:inherit;background:#fff}
-button{margin-top:8px;background:#111827;color:#fff;border:0;font-weight:800}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid a{display:block;text-align:center;text-decoration:none;padding:12px;border-radius:11px;background:#eef2ff;color:#3730a3;font-weight:800;font-size:12px}
-.card{background:#fff;border-radius:15px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0001}.top{display:flex;justify-content:space-between;gap:10px}.name{font-weight:800}.shop{font-size:13px;color:#4b5563;margin-top:4px}.time{font-size:11px;color:#6b7280;margin:8px 0}
-.badge{padding:5px 8px;border-radius:99px;font-size:11px;font-weight:800;height:max-content;white-space:nowrap}.in{background:#dcfce7;color:#166534}.few{background:#fef3c7;color:#92400e}.out{background:#fee2e2;color:#991b1b}
-.map{display:block;text-align:center;text-decoration:none;background:#eef2ff;color:#3730a3;padding:10px;border-radius:10px;font-size:12px;font-weight:800}
-.note{font-size:11px;color:#6b7280;line-height:1.7}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#f3f4f6;
+ color:#111827;
+ font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP",sans-serif
+}
+header{
+ background:#111827;
+ color:white;
+ padding:24px 16px
+}
+h1{margin:0;font-size:23px}
+main{max-width:720px;margin:auto;padding:14px}
+.box{
+ background:white;
+ border-radius:16px;
+ padding:16px;
+ margin-bottom:12px;
+ box-shadow:0 1px 5px #0001
+}
+input,select,button{
+ width:100%;
+ padding:13px;
+ border:1px solid #d1d5db;
+ border-radius:11px;
+ font-size:16px;
+ margin-top:6px
+}
+button{
+ background:#111827;
+ color:white;
+ font-weight:bold;
+ border:0
+}
+.card{
+ background:#fff;
+ border:1px solid #e5e7eb;
+ border-radius:14px;
+ padding:14px;
+ margin:10px 0
+}
+.name{font-size:18px;font-weight:bold}
+.info{color:#4b5563;margin-top:6px}
+.stock{
+ display:inline-block;
+ margin-top:8px;
+ padding:5px 10px;
+ border-radius:20px;
+ background:#dcfce7;
+ color:#166534;
+ font-weight:bold
+}
+.loading{text-align:center;color:#6b7280}
+.error{
+ background:#fee2e2;
+ color:#991b1b;
+ padding:10px;
+ border-radius:10px
+}
 </style>
 </head>
+
 <body>
-<header><h1>🃏 ポケカ在庫レーダー</h1><div class="sub">地名からポケカ販売店を探して、発見情報を共有</div></header>
+
+<header>
+<h1>🃏 ポケカ在庫レーダー</h1>
+<div>ポケカの在庫・価格をチェック</div>
+</header>
+
 <main>
-<div class="box">
-<h2 style="margin:0 0 5px">🔎 地域・商品を探す</h2>
-<form action="https://www.google.com/maps/search/" method="get" target="_blank">
-<input type="hidden" name="api" value="1">
-<label>地名</label><input name="query" placeholder="例：守谷市 / 水戸市 / つくば市" required>
-<label>商品名（任意）</label><input name="product" placeholder="例：リーリエのピッピex">
-<label>店舗</label><select name="store"><option>ポケモンカード 販売店</option><option>ファミリーマート</option><option>セブンイレブン</option><option>ローソン</option><option>カードショップ</option></select>
-<button type="submit">🔎 店舗を探す</button>
-</form>
-</div>
 
 <div class="box">
-<h2 style="margin:0 0 8px">⚡ すぐ検索</h2>
-<div class="grid">
-<a target="_blank" href="https://www.google.com/maps/search/?api=1&query=守谷市+ポケモンカード+ファミリーマート">守谷 × ファミマ</a>
-<a target="_blank" href="https://www.google.com/maps/search/?api=1&query=水戸市+ポケモンカード+ファミリーマート">水戸 × ファミマ</a>
-<a target="_blank" href="https://www.google.com/maps/search/?api=1&query=つくば市+ポケモンカード+カードショップ">つくば × カード店</a>
-<a target="_blank" href="https://www.google.com/maps/search/?api=1&query=柏市+ポケモンカード+カードショップ">柏 × カード店</a>
+<h2>📦 最新在庫</h2>
+<div id="inventory">
+<div class="loading">読み込み中...</div>
 </div>
 </div>
 
 <div class="box">
-<h2 style="margin:0 0 4px">📢 在庫発見を投稿</h2>
-<label>商品名</label><input id="p" placeholder="例：受け継がれる意思">
-<label>店舗名</label><input id="s" placeholder="例：ファミリーマート ○○店">
-<label>地名</label><input id="a" placeholder="例：守谷市">
-<label>在庫状況</label><select id="st"><option>🟢 在庫あり</option><option>🟡 残りわずか</option><option>🔴 売り切れ</option></select>
-<button onclick="send()">投稿内容を作る</button>
-<p id="msg" class="note"></p>
+<h2>🔎 商品検索</h2>
+
+<input id="search" placeholder="例：リーリエのピッピex">
+
+<button onclick="searchCard()">検索</button>
+
 </div>
 
-<div class="box note"><b>公開版の方針：</b>このファイルはiPhone Safariで安定して動くフロント画面です。店舗検索はGoogleマップを利用します。ユーザー投稿を全員で共有するには、次にオンラインDBを接続して公開サーバーへ配置します。</div>
 </main>
+
 <script>
-function send(){
- const p=document.getElementById('p').value.trim(),s=document.getElementById('s').value.trim(),a=document.getElementById('a').value.trim(),st=document.getElementById('st').value;
- if(!p||!s||!a){alert('商品名・店舗名・地名を入力してください');return}
- const text=`【ポケカ在庫発見】\\n商品：${p}\\n店舗：${s}\\n地域：${a}\\n状況：${st}`;
- document.getElementById('msg').textContent=text+'\\n\\n※オンライン共有は公開サーバー接続後に自動投稿へ変更します。';
+
+const SUPABASE_URL =
+"https://mtziotzcnyvplogzqela.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_Jx-kKWFNfo4qIqWE157Xfw_WTzB7pO0
+
+async function loadInventory(keyword=""){
+
+ const box=document.getElementById("inventory");
+
+ box.innerHTML='<div class="loading">読み込み中...</div>';
+
+ try{
+
+   let url =
+   SUPABASE_URL+
+   "/rest/v1/inventory?select=*&order=created_at.desc";
+
+   if(keyword){
+     url += "&name=ilike.*"+encodeURIComponent(keyword)+"*";
+   }
+
+   const response=await fetch(url,{
+     headers:{
+       "apikey":SUPABASE_KEY,
+       "Authorization":"Bearer "+SUPABASE_KEY
+     }
+   });
+
+   if(!response.ok){
+     throw new Error("Supabase error");
+   }
+
+   const data=await response.json();
+
+   if(data.length===0){
+     box.innerHTML='<div class="loading">該当する商品がありません。</div>';
+     return;
+   }
+
+   box.innerHTML=data.map(item=>`
+
+     <div class="card">
+
+       <div class="name">
+         ${escapeHtml(item.name || "商品名なし")}
+       </div>
+
+       <div class="info">
+         レアリティ：
+         ${escapeHtml(item.rarity || "-")}
+       </div>
+
+       <div class="info">
+         買取・価格：
+         ${item.price != null
+           ? Number(item.price).toLocaleString()+"円"
+           : "-"}
+       </div>
+
+       <div class="stock">
+         在庫：${item.stock ?? 0}
+       </div>
+
+     </div>
+
+   `).join("");
+
+ }catch(error){
+
+   box.innerHTML=
+   '<div class="error">在庫データを取得できませんでした。</div>';
+
+   console.error(error);
+
+ }
+
 }
+
+function searchCard(){
+
+ const keyword=
+ document.getElementById("search").value.trim();
+
+ loadInventory(keyword);
+
+}
+
+function escapeHtml(value){
+
+ return String(value)
+ .replace(/&/g,"&amp;")
+ .replace(/</g,"&lt;")
+ .replace(/>/g,"&gt;")
+ .replace(/"/g,"&quot;")
+ .replace(/'/g,"&#039;");
+
+}
+
+loadInventory();
+
 </script>
+
 </body>
 </html>
